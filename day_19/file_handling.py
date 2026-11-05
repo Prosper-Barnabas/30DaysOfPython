@@ -1,7 +1,5 @@
 # Exercises: Day 19
-import json, sys, re
-
-sys.path.append("../data")
+import json, csv, sys, re
 
 
 # Exercises: Level 1
@@ -75,6 +73,7 @@ def extract_emails(filepath: str) -> list[str]:
 
 print(extract_emails("../data/email_exchanges_big.txt"))
 
+
 # 2
 def find_most_common_words(filepath: str, num_of_words: int) -> list[tuple]:
     words_dict = {}
@@ -117,4 +116,28 @@ def most_repeated_words(filepath: str, limit: int):
 
 print(most_repeated_words("../data/romeo_and_juliet.txt", 10))
 
+
 # 6
+def csv_reader(filepath: str):
+    py_count = 0
+    js_count = 0
+    java_count = 0
+
+    with open(filepath, "r") as file:
+        csv_content = csv.reader(file, delimiter=",")
+        for row in csv_content:
+            line = " ".join(row).lower()
+
+            if "python" in line:
+                py_count += 1
+
+            if "javascript" in line:
+                js_count += 1
+
+            if "java" in line and "javascript" not in line:
+                java_count += 1
+
+    return f"Python Count: {py_count}\nJavascript Count: {js_count}\nJava (not JS) Count: {java_count}"
+
+
+print(csv_reader("../data/hacker_news.csv"))
