@@ -19,7 +19,7 @@ if response.status_code == 200:
     most_frequent = sorted(frequency_counter.items(), key=lambda x: x[1], reverse=True)[
         :10
     ]
-    print("The 10 most frequent words in Romeo and Juliet")
+    print("\nThe 10 most frequent words in Romeo and Juliet")
     print("\n".join(f"{word} - {count}" for word, count in most_frequent))
 
 
@@ -31,14 +31,14 @@ if not api_key:
     raise RuntimeError("TheCatAPI is not set")
 
 response = requests.get(url, headers={"X-api-key": api_key})
-text = response.json()
+cats = response.json()
 
 # i
 weight_mins = []
 weight_maxs = []
 
-for cats in text:
-    weight = cats.get("weight", {}).get("metric")
+for cat in cats:
+    weight = cat.get("weight", {}).get("metric")
 
     parts = weight.split("-")
     if len(parts) != 2:
@@ -58,7 +58,7 @@ mean_weight = mean(weight_mins + weight_maxs)
 median_weight = median(weight_mins + weight_maxs)
 stdev_weight = stdev(weight_mins + weight_maxs)
 
-print("Cat's Weight in Metric Units")
+print("\nCat's Weight in Metric Units")
 print(f"min: {min_weight}")
 print(f"max: {max_weight}")
 print(f"mean: {mean_weight:.2f}")
@@ -68,13 +68,12 @@ print(f"standard deviation: {stdev_weight:.2f}")
 # ii
 lifespan_mins = []
 lifespan_maxs = []
-for cats in text:
-    lifespan = cats.get("life_span", {})
+for cat in cats:
+    lifespan = cat.get("life_span", {})
 
     parts = lifespan.split("-")
     if len(parts) == 1:
         low = float(parts[0])
-        print(low)
         lifespan_mins.append(low)
     else:
         low, high = map(float, parts)
@@ -93,3 +92,13 @@ print(f"max: {max_lifespan}")
 print(f"mean: {mean_lifespan:.2f}")
 print(f"median: {median_lifespan}")
 print(f"standard deviation: {stdev_lifespan:.2f}")
+
+# iii
+print("\nFrequency table of Countries and the total Number of Breeds")
+frequency_table = {}
+
+for cat in cats:
+    country = cat["origin"]
+    frequency_table[country] = frequency_table.get(country, 0) + 1
+
+print("\n".join(f"{key} - {val}" for key, val in frequency_table.items()))
