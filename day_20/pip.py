@@ -1,5 +1,6 @@
 # Exercises: Day 20
-import os, statistics, json
+import os
+from statistics import mean, median, stdev
 import requests
 from dotenv import load_dotenv
 
@@ -24,23 +25,20 @@ if response.status_code == 200:
 
 # 2
 url = "https://api.thecatapi.com/v1/breeds"
-print(f"Fetching from {url}...")
+print(f"\nFetching from {url}...")
 api_key = os.getenv("cat_api_key")
 if not api_key:
     raise RuntimeError("TheCatAPI is not set")
 
 response = requests.get(url, headers={"X-api-key": api_key})
-text = json.dumps(response.json(), indent=4)
 text = response.json()
 
 # i
-weights = []
-mins = []
-maxs = []
+weight_mins = []
+weight_maxs = []
 
 for cats in text:
     weight = cats.get("weight", {}).get("metric")
-    weights.append(weight)
 
     parts = weight.split("-")
     if len(parts) != 2:
@@ -51,18 +49,47 @@ for cats in text:
     except ValueError:
         continue
 
-    mins.append(low)
-    maxs.append(high)
+    weight_mins.append(low)
+    weight_maxs.append(high)
 
-min = min(mins)
-max = max(maxs)
-mean = statistics.mean(mins + maxs)
-median = statistics.median(mins + maxs)
-stdev = statistics.stdev(mins + maxs)
+min_weight = min(weight_mins)
+max_weight = max(weight_maxs)
+mean_weight = mean(weight_mins + weight_maxs)
+median_weight = median(weight_mins + weight_maxs)
+stdev_weight = stdev(weight_mins + weight_maxs)
 
 print("Cat's Weight in Metric Units")
-print(f"min: {min}")
-print(f"max: {max}")
-print(f"mean: {mean:.2f}")
-print(f"median: {median}")
-print(f"standard deviation: {stdev:.2f}")
+print(f"min: {min_weight}")
+print(f"max: {max_weight}")
+print(f"mean: {mean_weight:.2f}")
+print(f"median: {median_weight}")
+print(f"standard deviation: {stdev_weight:.2f}")
+
+# ii
+lifespan_mins = []
+lifespan_maxs = []
+for cats in text:
+    lifespan = cats.get("life_span", {})
+
+    parts = lifespan.split("-")
+    if len(parts) == 1:
+        low = float(parts[0])
+        print(low)
+        lifespan_mins.append(low)
+    else:
+        low, high = map(float, parts)
+        lifespan_mins.append(low)
+        lifespan_maxs.append(high)
+
+min_lifespan = min(lifespan_mins)
+max_lifespan = max(lifespan_maxs)
+mean_lifespan = mean(lifespan_mins + lifespan_maxs)
+median_lifespan = median(lifespan_mins + lifespan_maxs)
+stdev_lifespan = stdev(lifespan_mins + lifespan_maxs)
+
+print("\nCat's Lifespan in Years")
+print(f"min: {min_lifespan}")
+print(f"max: {max_lifespan}")
+print(f"mean: {mean_lifespan:.2f}")
+print(f"median: {median_lifespan}")
+print(f"standard deviation: {stdev_lifespan:.2f}")
