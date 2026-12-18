@@ -3,6 +3,7 @@ import os
 from statistics import mean, median, stdev
 import requests
 from dotenv import load_dotenv
+from bs4 import BeautifulSoup
 
 load_dotenv()
 
@@ -102,3 +103,19 @@ for cat in cats:
     frequency_table[country] = frequency_table.get(country, 0) + 1
 
 print("\n".join(f"{key} - {val}" for key, val in frequency_table.items()))
+
+# 3
+url = "https://api.apilayer.net/countrylayer/v2/all"
+api_key = os.getenv("country_api_key")
+if not api_key:
+    raise RuntimeError("The Country API is not set")
+
+response = requests.get(url, params={"access_key": api_key})
+countries = response.json()
+
+# incomplete API cause I'm on the free plan
+
+# 4
+url = "https://archive.ics.uci.edu/datasets"
+response = requests.get(url)
+soup = BeautifulSoup(response.text, "html.parser")
